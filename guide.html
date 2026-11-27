@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POUR 현장관리 사용설명서</title>
+<style>
+  :root{--sky:#1a9cff;--navy:#1e3a5f;--ink:#1e293b;--soft:#64748b;--line:#e3e8ef;--bg:#f6f9fc;--green:#2e9e4f}
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#eaf5ff 0,#f6f9fc 320px,#fff 100%);color:var(--ink);font:15px/1.7 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 16px 80px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+  header b.logo{font-size:20px;letter-spacing:.06em;color:var(--navy);font-weight:800}
+  header span.tag{font-size:13px;color:var(--sky);font-weight:700}
+  h1{font-size:28px;margin:6px 0 4px;color:var(--ink)}
+  .lead{color:var(--soft);margin:0 0 20px}
+  .go{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin:4px 8px 4px 0}
+  .go.sub{background:#fff;color:var(--navy);border:1px solid #c5d1e0}
+  nav.toc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:22px 0}
+  nav.toc b{display:block;margin-bottom:6px}
+  nav.toc a{color:var(--navy);text-decoration:none;display:inline-block;margin:2px 14px 2px 0;font-size:14px}
+  nav.toc a:hover{text-decoration:underline}
+  section.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  h2{font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+  h2 .no{width:28px;height:28px;border-radius:50%;background:var(--sky);color:#fff;font-size:14px;display:grid;place-items:center;flex:none}
+  h3{font-size:15.5px;margin:16px 0 6px;color:var(--navy)}
+  ol,ul{margin:6px 0;padding-left:22px}
+  li{margin:3px 0}
+  .tip{background:#eaf5ff;border-radius:10px;padding:10px 14px;font-size:14px;margin:10px 0}
+  .warn{background:#fff7ed;border-radius:10px;padding:10px 14px;font-size:14px;margin:10px 0;color:#7c4a03}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#f1f5f9;font-weight:700;white-space:nowrap}
+  .k{display:inline-block;border:1px solid #c5d1e0;border-radius:999px;padding:0 10px;font-size:13px;font-weight:700;color:var(--navy);background:#fff;white-space:nowrap}
+  .g{color:var(--green);font-weight:700}
+  .b{color:#1a7fe0;font-weight:700}
+  footer{margin-top:28px;color:var(--soft);font-size:13.5px;text-align:center}
+  @media (max-width:600px){h1{font-size:23px}section.card{padding:16px}th{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><b class="logo">NETFORM</b><span class="tag">POUR 현장관리</span></header>
+  <h1>POUR 현장관리 대시보드 사용설명서</h1>
+  <p class="lead">현장표 · 일일보고 · 착공 서류 발송 · 소장님 배치 · 직영 현장을 한 곳에서 관리합니다. 한 사람이 고치면 팀 전체 화면에 같이 바뀝니다.</p>
+  <a class="go" href="./">▶ 현장관리 대시보드 열기</a><a class="go sub" href="#daily">매일 하는 일부터 보기</a>
+
+  <nav class="toc"><b>목차</b>
+    <a href="#start">1. 처음 한 번</a><a href="#daily">2. 매일 하는 일</a><a href="#sheet">3. 현장관리 · 현장표</a><a href="#site">4. 현장 정보 창</a><a href="#kickoff">5. 착공 보내기</a><a href="#overall">6. 전체 현황(실행)</a><a href="#direct">7. 직영 현장</a><a href="#msg">8. 안내문자(카톡)</a><a href="#tools">9. 엑셀 올리기 · 도구</a><a href="#ask">10. 문의</a>
+  </nav>
+
+  <section class="card" id="start"><h2><span class="no">1</span>처음 한 번</h2>
+    <ul>
+      <li>위의 <b>현장관리 대시보드 열기</b>를 눌러 들어가고, 즐겨찾기 해 두세요. 아이디·비밀번호 없이 바로 열립니다.</li>
+      <li>모든 자료(현장, 일일보고, 메일 기록 등)는 팀 공유 저장소에 저장됩니다. 다른 사람이 고친 내용도 몇 초 안에 내 화면에 보입니다.</li>
+      <li><b>메일 발송 키</b>(착공 서류를 바로 메일로 보낼 사람만): 현장 정보 창 → 3단계 '착공 준비' → <span class="k">메일 설정</span>에 키를 한 번 넣습니다. 키는 내역서 대시보드 '발송 설정'과 같고, 그 PC 브라우저에만 저장됩니다.</li>
+    </ul>
+    <div class="tip">처음 열 때 1~2초 동안 '불러오는 중…' 화면이 보이는 것은 정상입니다.</div>
+  </section>
+
+  <section class="card" id="daily"><h2><span class="no">2</span>매일 하는 일</h2>
+    <ol>
+      <li><b>일일보고 넣기</b> — 소장님 카톡을 보고 현장마다 인원(작업) 또는 <span class="k">휴무</span>·<span class="k">우천</span>을 넣습니다. 현장관리 화면 위 <span class="k">일일보고 넣기</span>(여러 현장을 한 번에), 또는 현장 정보 창의 <span class="k">오늘 일일보고 넣기</span>(그 현장만).</li>
+      <li><b>현장표 확인</b> — 오늘 '작업'이 들어온 현장은 현장투입 O, 휴무·우천이면 현장투입 X로 자동으로 옮겨집니다.</li>
+      <li><b>잔디에 올리기</b> — 현장관리 화면 위 <span class="k">잔디에 올리기</span>를 누르면 엑셀 현장보고와 같은 그림이 복사됩니다. 잔디 현장운영방 입력칸에서 <b>Ctrl+V</b> → 전송. <span class="k">저장</span>을 누르면 같은 그림이 JPG 파일로 저장됩니다.</li>
+      <li><b>카톡방 답장</b> — 도구·설정 → 안내문자(카톡)에서 오늘 확인할 현장을 보고 <span class="k">문구</span>를 눌러 복사 → 현장 카톡방에 붙여넣기.</li>
+    </ol>
+  </section>
+
+  <section class="card" id="sheet"><h2><span class="no">3</span>현장관리 · 현장표</h2>
+    <p>엑셀 '현장보고' 시트와 같은 표입니다. 왼쪽은 <b>현장보고(1,000㎡ 이상)</b>, 오른쪽은 <b>샘플·기타현장(1,000㎡ 미만)</b>입니다.</p>
+    <table>
+      <tr><th>구간</th><th>들어가는 현장</th><th>공정률/색상 칸</th><th>예정일 칸</th></tr>
+      <tr><td>현장투입O</td><td>오늘 작업한 공사 중 현장</td><td>공정률</td><td>준공예정일</td></tr>
+      <tr><td>현장투입X</td><td>오늘 휴무·우천·중단</td><td>공정률</td><td>재개예정일</td></tr>
+      <tr><td>준공현장</td><td>준공 후 사진첩 단계</td><td>사진첩(o = 보냄)</td><td>준공일</td></tr>
+      <tr><td>착공예정현장</td><td>아직 착공 전</td><td>색상</td><td>착공예정일</td></tr>
+      <tr><td>2027년 착공·진행 현장</td><td>내년에 재진행·착공 예정</td><td>색상 또는 공정률</td><td>예정 글(예: 2027년 예정)</td></tr>
+    </table>
+    <ul>
+      <li>공정률 <span class="b">60% 이상은 파란색</span>(중도금 신청), 80% 이상은 하자확약서 발송 대상으로 위 칸에 숫자가 뜹니다.</li>
+      <li><span class="g">초록 글자 = 실행 미정</span>(공고는 나왔지만 최종본이 아직 안 나간 현장). 현장 정보 창 위 <span class="k">실행 미정(초록)</span>으로 켜고 끕니다.</li>
+      <li>줄을 누르면 그 현장의 정보 창이 뜹니다. 위쪽 숫자 칸을 누르면 그 구간만 보입니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="site"><h2><span class="no">4</span>현장 정보 창</h2>
+    <p>현장표·전체 현황에서 현장을 누르면 뜨는 창입니다. 위쪽 동그라미가 단계입니다.</p>
+    <table>
+      <tr><th>컨설팅</th><td>1 등록 → 2 현장정보 → 3 착공 준비 → 4 시공 → 5 준공확인</td></tr>
+      <tr><th>직영</th><td>1 등록 → 2 현장정보 → 3 착공 준비·계약(물품공급계약서) → 4 시공 → 5 준공확인</td></tr>
+    </table>
+    <ul>
+      <li>동그라미를 누르면 그 단계에서 할 일과 나가는 서류가 왼쪽에 보입니다. 줄을 누르면 입력 창이 뜹니다.</li>
+      <li><b>일일보고</b>는 컨설팅 4 시공 단계의 오른쪽 칸에서 넣습니다(요일별로 넣었는지 보입니다). 직영 현장은 일일보고 칸이 없습니다.</li>
+      <li>작업사진은 시공·준공확인 단계에서 올립니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="kickoff"><h2><span class="no">5</span>착공 보내기 (착공 3~4일 전)</h2>
+    <p>현장 정보 창 → <b>3 착공 준비</b>를 누르면 오른쪽 맨 위에 '착공 보내기' 카드가 있습니다. 위에서부터 차례로 합니다.</p>
+    <ol>
+      <li><b>업체에 착공서류 메일</b> — MSDS·시방서·예정공정표·현장대리인계·현장안내사항을 묶어 시공사 메일로 바로 보냅니다.</li>
+      <li><b>현장소장님께 현장정보 카톡</b> — 문구 복사 → 카톡에 붙여넣기.</li>
+      <li><b>아파트(관리사무소)에 착공 안내 메일</b> — 공사일정표를 붙여 보냅니다.</li>
+      <li><b>카톡방(현장공유방) 개설</b> — 개설 안내문 복사 → 방을 만든 뒤 붙여넣기.</li>
+    </ol>
+    <ul>
+      <li>보낸 칸은 초록으로 바뀌고 날짜·시각이 남습니다. 메일을 다시 보내려 하면 한 번 더 묻습니다.</li>
+      <li>받는 메일 주소가 없으면 그 칸에 바로 넣으면 됩니다. 문구는 <span class="k">내용 보기 · 고치기</span>에서 고칠 수 있습니다.</li>
+      <li>아래 <span class="k">우편 묶음 받기</span>·<span class="k">라벨 인쇄</span>로 우편 서류를 준비합니다.</li>
+    </ul>
+    <div class="warn">메일은 실제로 발송됩니다. 받는 사람·제목·첨부를 확인창에서 꼭 확인하고 보내 주세요.</div>
+  </section>
+
+  <section class="card" id="overall"><h2><span class="no">6</span>전체 현황(실행)</h2>
+    <ul>
+      <li>컨설팅 실행 현장만 모아 봅니다(직영은 '직영 현장' 메뉴에서만).</li>
+      <li>숫자 칸: 올해 실행 현장 · 현장투입 O · 현장투입 X · 준공현장 · 착공예정 · <b>완료 현장</b> · 2027년. 누르면 그 현장만 보입니다.</li>
+      <li>현장표와 같은 자료라서 매일 일일보고·현장표가 바뀌면 같이 바뀝니다.</li>
+      <li>상태 <b>급함</b>(착공·안전·변경) · <b>기한 임박</b>(기한 지남·2일 안) · <b>여유</b>. 글자에 마우스를 올리면 이유가 보입니다.</li>
+      <li>아래 <b>실행 현장 기록</b>에서 2025·2026년 실행 현장을 연도별로 보고, <span class="k">엑셀 받기</span>로 전체를 내려받습니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="direct"><h2><span class="no">7</span>직영 현장</h2>
+    <ul>
+      <li>직영 현장 목록·칸반·일정과 현장별 할 일(자재견적서 → 서류 → 물품공급계약서 → 발주·출고)을 봅니다.</li>
+      <li><b>매주 잔디</b>: <span class="k">잔디: 직영현장</span>(옥상방수) · <span class="k">잔디: 특수자재</span>(써밋 재도장·에폭시·우레탄)를 누르면 엑셀 시트 모양 그림이 복사됩니다 → 잔디에서 Ctrl+V. 옆 <span class="k">JPG</span>는 파일 저장. 금액은 그림에 들어가지 않습니다.</li>
+      <li>직영 정리 엑셀이 바뀌면 <span class="k">새 현장</span> 창 아래 <b>가져오기</b>로 올립니다. 바뀔 목록을 먼저 보여줍니다.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="msg"><h2><span class="no">8</span>안내문자(카톡) — 도구·설정 안</h2>
+    <ul>
+      <li>왼쪽 <b>오늘 카톡방 확인</b>: 공사 중 현장과 7일 안 착공 현장, 오늘 보고 상태가 보입니다.</li>
+      <li><span class="k">문구</span>를 누르면 오른쪽 안내문자에 그 현장의 현장명·주소·착공일·시공사·소장님이 채워집니다. 상황(공사 진행·우천·폭염·명절·요청 등)을 골라 복사 → 카톡방에 붙여넣기.</li>
+      <li>찜·내 멘트는 그 PC에 저장됩니다. 다른 PC로 옮길 때는 화면 아래 <b>백업 복사 → 백업 붙여넣기</b>.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="tools"><h2><span class="no">9</span>엑셀 올리기 · 도구</h2>
+    <table>
+      <tr><th>무엇을</th><th>어디서</th><th>하는 일</th></tr>
+      <tr><td>TO DO 엑셀(소장님 투입 내역)</td><td>현장관리 → <span class="k">일일보고 넣기</span> 화면 위 <span class="k">TO DO 엑셀 가져오기</span></td><td>날짜별 인원을 일일보고로 한 번에. <span class="k">투입 집계 엑셀</span>로 현장별 품수·소장별 월 합계</td></tr>
+      <tr><td>노임 실적(실행 현장) 엑셀</td><td>전체 현황(실행) 아래 <span class="k">노임 엑셀 올리기</span></td><td>실행 현장 기록 갱신, <span class="k">끝난 현장 채우기</span>로 빈칸만 채움</td></tr>
+      <tr><td>직영현장 정리 엑셀</td><td>직영 현장 → 새 현장 → 가져오기</td><td>직영 현장 추가·수정</td></tr>
+      <tr><td>소장 명단 엑셀</td><td>착공 보내기 카드 <span class="k">소장 명단 올리기</span></td><td>이름·연락처·주소만 저장(주민번호는 읽지 않음)</td></tr>
+    </table>
+    <p>위 메뉴: 현장관리 · 전체 현황(실행) · 소장님배치 · 직영 현장 · 소장님평가 · 도구·설정.<br>도구·설정 안: 메일 발송(보낸 기록), 안내문자(카톡), 서식 라이브러리(MSDS·시방서), 물량표 정리, 분석, 기준 설정.</p>
+  </section>
+
+  <section class="card" id="ask"><h2><span class="no">10</span>문의 · 수정 요청</h2>
+    <p>사용 중 잘못 보이는 곳, 바꾸고 싶은 화면, 추가로 필요한 기능은 <b>서비스운영팀 신수진</b>에게 연락 부탁드립니다.</p>
+  </section>
+
+  <footer>NETFORM · POUR 현장관리 · 2026년 11월 27일 기준</footer>
+</div>
+</body>
+</html>
