@@ -353,6 +353,7 @@
       <div class="field">
         <label>총 공기 <span style="color:var(--muted);font-weight:400;">(일, 선택)</span></label>
         <input type="number" id="totalDays" placeholder="비우면 자동 산정" min="1" oninput="onRuleChange()">
+        <div class="field-note" id="fixTNote">정해진 공기가 있으면 넣으세요 — 그 일수에 맞춰 공정 기간을 늘리거나 줄여요</div>
       </div>
     </div>
     <div class="hint" id="daysHint">공종과 동별 수량을 입력하면 예상 공기를 안내합니다. 총 공기를 직접 입력해도 됩니다.</div>
@@ -1964,6 +1965,36 @@ th,td{border:1px solid #999;font-size:10px;}
 /* ===== 초기화 ===== */
 renderDongs();
 renderAux();
+</script>
+
+<script>
+/* 49단계: 총 공기 직접 입력 = 고정. 규칙 일정(싱글·금속기와·PVC·듀얼)을 그 공기에 맞춰 비율로 늘이고 줄임 */
+(function(){
+  window.__fixT=null;
+  function T(){ return document.getElementById('totalDays'); }
+  document.addEventListener('input',function(ev){ if(ev.target&&ev.target.id==='totalDays'){ var v=parseInt(ev.target.value,10); window.__fixT=v>0?v:null; } },true);
+  function fit(){
+    window.__fitOk=0; var F=window.__fixT; if(!F||!steps.length) return;
+    var sv=document.getElementById('startDate').value, st=sv?parseDate(sv):null, D=86400000;
+    var L=steps.map(function(x){ if(x.off!=null&&x.dur!=null) return {o:+x.off,d:+x.dur};
+      if(st&&x.start&&x.end){ var a=Math.round((parseDate(x.start)-st)/D), b=Math.round((parseDate(x.end)-st)/D); return {o:a,d:b-a+1}; } return null; });
+    if(L.some(function(q){ return !q; })) return;
+    var o0=Math.min.apply(null,L.map(function(q){ return q.o; })), end=Math.max.apply(null,L.map(function(q){ return q.o+q.d; })), tot=end-o0;
+    if(tot<1) return;
+    if(tot!==F){ var f=F/tot;
+      steps.forEach(function(x,i){ var q=L[i], a=Math.round((q.o-o0)*f), b=Math.round((q.o-o0+q.d)*f); if(b>F) b=F; if(a>F-1) a=F-1; if(b<=a) b=a+1;
+        x.off=a; x.dur=b-a; if(x.weight!=null&&q.d) x.weight=x.dur;
+        x.start=st?toInput(addDays(st,a)):''; x.end=st?toInput(addDays(st,b-1)):''; });
+      renderSteps(); }
+    T().value=F; window.__fitOk=1;
+  }
+  ['buildDualSchedule','buildSingleSchedule','buildMetalSchedule','buildPvcSchedule'].forEach(function(n){ var o=window[n]; if(typeof o!=='function') return;
+    window[n]=function(){ var r=o.apply(this,arguments); fit(); return r; }; });
+  var oh=window.updateHint; if(typeof oh==='function') window.updateHint=function(){ oh.apply(this,arguments); var h=document.getElementById('daysHint'); if(window.__fixT&&window.__fitOk&&h) h.innerHTML+='<br><b style="color:#1a73e8">정해진 총 공기 '+window.__fixT+'일</b>에 맞춰 공정 기간을 늘리거나 줄였어요 (칸을 비우면 규칙대로 자동).'; };
+  /* 표에서 날짜를 직접 고쳐 공기가 바뀌면 그게 새 고정값 */
+  ['syncFinishAndTotal','closeScheduleGaps'].forEach(function(n){ var o=window[n]; if(typeof o!=='function') return;
+    window[n]=function(){ var r=o.apply(this,arguments); if(window.__fixT){ var v=parseInt(T().value,10); if(v>0) window.__fixT=v; } return r; }; });
+})();
 </script>
 </body>
 </html>
