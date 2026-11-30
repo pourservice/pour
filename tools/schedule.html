@@ -356,6 +356,7 @@
         <div class="field-note" id="fixTNote">정해진 공기가 있으면 넣으세요 — 그 일수에 맞춰 공정 기간을 늘리거나 줄여요</div>
       </div>
     </div>
+    <div class="field" id="stopWrap" style="margin-top:12px"><label>공사 안 하는 달 <span style="color:var(--muted);font-weight:400;">(누르면 그 달은 빼고 날짜를 잡아요)</span></label><div id="stopChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div></div>
     <div class="hint" id="daysHint">공종과 동별 수량을 입력하면 예상 공기를 안내합니다. 총 공기를 직접 입력해도 됩니다.</div>
   </div>
 
@@ -1453,6 +1454,7 @@ function generate(){
 
   // 일자 배열 / 월 그룹
   const allDays=[];for(let d=new Date(rangeStart);d<=rangeEnd;d=addDays(d,1))allDays.push(new Date(d));
+  /* 50단계: 공사 안 하는 달 칸 빼기 */ const __stop=noDate?[]:stopMonths(); if(__stop.length){ for(let i=allDays.length-1;i>=0;i--) if(__stop.includes(allDays[i].getMonth()+1)) allDays.splice(i,1); }
   const months=[];let cur=new Date(rangeStart.getFullYear(),rangeStart.getMonth(),1);
   while(cur<=rangeEnd){months.push({y:cur.getFullYear(),m:cur.getMonth()});cur.setMonth(cur.getMonth()+1);}
   const colW=Math.max(20,Math.min(28,Math.floor(620/allDays.length)));
@@ -1461,7 +1463,7 @@ function generate(){
   if(noDate){
     thead+=`<th class="gantt-head-month" colspan="${allDays.length}">&nbsp;</th>`;   // 월 표기 없음
   } else {
-    months.forEach(mo=>{const cnt=allDays.filter(d=>d.getMonth()===mo.m&&d.getFullYear()===mo.y).length;thead+=`<th class="gantt-head-month" colspan="${cnt}">${mo.m+1}월</th>`;});
+    months.forEach(mo=>{const cnt=allDays.filter(d=>d.getMonth()===mo.m&&d.getFullYear()===mo.y).length;if(!cnt)return;thead+=`<th class="gantt-head-month" colspan="${cnt}">${mo.m+1}월</th>`;});
   }
   thead+='<th class="gantt-head-month" style="min-width:40px;">비 고</th></tr><tr>';
   allDays.forEach(d=>{
@@ -1470,10 +1472,11 @@ function generate(){
     thead+=`<th class="gantt-head-day ${cls}" style="min-width:${colW}px;width:${colW}px;">${d.getDate()}</th>`;});
   thead+='<th></th></tr>';
 
-  const dayIdx=d=>Math.round((d-rangeStart)/86400000);
+  const dayIdx=d=>{ if(!__stop.length) return Math.round((d-rangeStart)/86400000); const i=allDays.findIndex(x=>x>=d); return i<0?allDays.length:i; };
+  const dayIdxE=d=>{ if(!__stop.length) return Math.round((d-rangeStart)/86400000); let i=-1; allDays.forEach((x,k)=>{ if(x<=d) i=k; }); return i; };
   let tbody='';
   list.forEach((p,pi)=>{
-    const sIdx=dayIdx(p.start),eIdx=dayIdx(p.end);
+    const sIdx=dayIdx(p.start),eIdx=dayIdxE(p.end);
     tbody+=`<tr><td class="gantt-label">${pi+1}. ${escHtml(p.name)}</td>`;
     allDays.forEach((d,di)=>{
       const filled=di>=sIdx&&di<=eIdx;
@@ -1484,7 +1487,7 @@ function generate(){
     });
     tbody+='<td class="gantt-remark"></td></tr>';
   });
-  tbody+=`<tr class="gantt-note"><td colspan="${allDays.length+2}"><span style="color:#dc2626;">※ 현장여건에 따라 작업 순서가 변동될 수 있습니다.</span><br><span>※ 기온 및 날씨, 현장여건에 따라 공기는 변동될 수 있습니다.</span></td></tr>`;
+  tbody+=`<tr class="gantt-note"><td colspan="${allDays.length+2}"><span style="color:#dc2626;">※ 현장여건에 따라 작업 순서가 변동될 수 있습니다.</span><br><span>※ 기온 및 날씨, 현장여건에 따라 공기는 변동될 수 있습니다.</span>${__stop.length?'<br><span>※ '+__stop.join('·')+'월은 공사를 하지 않아 공정표에서 뺐습니다.</span>':''}</td></tr>`;
 
   const safety=escHtml(document.getElementById('safetyMgr').value.trim());
   const agent=escHtml(document.getElementById('siteAgent').value.trim());
@@ -1497,9 +1500,9 @@ function generate(){
 
   const totalDays=allDays.length;
   window._gantt={name,proj,safety:document.getElementById('safetyMgr').value.trim(),agent:document.getElementById('siteAgent').value.trim(),
-    allDays,months,noDate,list:list.map(p=>({name:p.name,sIdx:dayIdx(p.start),eIdx:dayIdx(p.end)})),
-    meta:noDate?`총 공기: ${allDays.length}일`:`총 공기: ${allDays.length}일 (착공 ${fmtDate(rangeStart)} ~ 준공 ${fmtDate(rangeEnd)})`};
-  const meta=noDate?`총 공기: ${totalDays}일`:`총 공기: ${totalDays}일 (착공 ${fmtDate(rangeStart)} ~ 준공 ${fmtDate(rangeEnd)})`;
+    allDays,months,noDate,stop:__stop,list:list.map(p=>({name:p.name,sIdx:dayIdx(p.start),eIdx:dayIdxE(p.end)})),
+    meta:noDate?`총 공기: ${allDays.length}일`:`총 공기: ${allDays.length}일 (착공 ${fmtDate(rangeStart)} ~ 준공 ${fmtDate(rangeEnd)})${__stop.length?' · '+__stop.join('·')+'월 공사 없음':''}`};
+  const meta=noDate?`총 공기: ${totalDays}일`:`총 공기: ${totalDays}일 (착공 ${fmtDate(rangeStart)} ~ 준공 ${fmtDate(rangeEnd)})${__stop.length?' · '+__stop.join('·')+'월 공사 없음':''}`;
   const out=`<div id="ganttOutput">
     <div class="gantt-title">작 업 [ 예 정 ] 공 정 표</div>
     ${info}
@@ -1706,6 +1709,7 @@ function buildGanttSheet(sb,g){
   // 안내 문구
   sh.rows[r]=20;sh.box(r,1,r,LAST,'※ 현장여건에 따라 작업 순서가 변동될 수 있습니다.',{border:B,fill:'FFFDE7',color:'DC2626',h:'left'});r++;
   sh.rows[r]=20;sh.box(r,1,r,LAST,'※ 기온 및 날씨, 현장여건에 따라 공기는 변동될 수 있습니다.',{border:B,fill:'FFFDE7',h:'left'});r++;
+  if(g.stop&&g.stop.length){ sh.rows[r]=20;sh.box(r,1,r,LAST,'※ '+g.stop.join('·')+'월은 공사를 하지 않아 공정표에서 뺐습니다.',{border:B,fill:'FFFDE7',h:'left'});r++; }
   sh.box(r,1,r,LAST,g.meta,{color:'777777',h:'right',sz:9});
   return sh.xml({landscape:true,tab:true,vCenter:true});
 }
@@ -1994,6 +1998,30 @@ renderAux();
   /* 표에서 날짜를 직접 고쳐 공기가 바뀌면 그게 새 고정값 */
   ['syncFinishAndTotal','closeScheduleGaps'].forEach(function(n){ var o=window[n]; if(typeof o!=='function') return;
     window[n]=function(){ var r=o.apply(this,arguments); if(window.__fixT){ var v=parseInt(T().value,10); if(v>0) window.__fixT=v; } return r; }; });
+})();
+</script>
+
+<script>
+/* 50단계: 공사 안 하는 달 — 고른 달은 날짜 배분에서 건너뜀 */
+var __stopM=(function(){ try{ var v=JSON.parse(localStorage.getItem('sched.stopMonths')); if(Array.isArray(v)) return v.filter(function(x){ return x>=1&&x<=12; }); }catch(e){} return [1]; })();
+function stopMonths(){ return __stopM.slice().sort(function(a,b){ return a-b; }); }
+(function(){
+  function chips(){ var el=document.getElementById('stopChips'); if(!el) return; var h='';
+    for(var m=1;m<=12;m++){ var on=__stopM.indexOf(m)>=0; h+='<button type="button" data-m="'+m+'" aria-pressed="'+on+'" style="height:32px;min-width:48px;padding:0 10px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;border:1px solid '+(on?'#1e3a5f':'#d5dde7')+';background:'+(on?'#1e3a5f':'#fff')+';color:'+(on?'#fff':'#1f2328')+'">'+m+'월'+(on?' 쉼':'')+'</button>'; }
+    el.innerHTML=h; }
+  document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('#stopChips [data-m]'); if(!b) return; var m=+b.dataset.m, i=__stopM.indexOf(m);
+    if(i>=0) __stopM.splice(i,1); else __stopM.push(m); try{ localStorage.setItem('sched.stopMonths',JSON.stringify(__stopM)); }catch(e){} chips(); onRuleChange(); });
+  /* 일하는 날 n번째(0부터) 날짜 — 고른 달은 건너뜀 */
+  function remap(){ var sv=document.getElementById('startDate').value, st=sv?parseDate(sv):null, S=stopMonths(); if(!st||!S.length||!steps.length) return;
+    var need=0; steps.forEach(function(x){ if(x.off!=null&&x.dur!=null) need=Math.max(need,+x.off+(+x.dur)); }); if(!need) return;
+    var W=[], d=new Date(st), guard=0; while(W.length<need&&guard<3000){ if(S.indexOf(d.getMonth()+1)<0) W.push(new Date(d)); d=addDays(d,1); guard++; } if(W.length<need) return;
+    steps.forEach(function(x){ if(x.off==null||x.dur==null) return; var a=+x.off, b=+x.off+(+x.dur)-1; x.start=toInput(W[a]); x.end=toInput(W[Math.max(a,b)]); });
+    renderSteps(); }
+  ['buildDualSchedule','buildSingleSchedule','buildMetalSchedule','buildPvcSchedule'].forEach(function(n){ var o=window[n]; if(typeof o!=='function') return;
+    window[n]=function(){ var r=o.apply(this,arguments); remap(); return r; }; });
+  var oh=window.updateHint; if(typeof oh==='function') window.updateHint=function(){ oh.apply(this,arguments); var h=document.getElementById('daysHint'), S=stopMonths();
+    if(h&&S.length&&document.getElementById('startDate').value&&steps.length){ var ends=steps.map(function(x){ return x.end; }).filter(Boolean).sort(); if(ends.length) h.innerHTML+='<br>'+S.join('·')+'월은 빼고 날짜를 잡았어요 → 끝나는 날 <b>'+ends[ends.length-1]+'</b>'; } };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',chips); else chips();
 })();
 </script>
 </body>
