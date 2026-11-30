@@ -890,6 +890,8 @@ function dailyText(date, shift){
 }
 const todayShift=()=>store.shift[TODAY_ISO]||0;
 const todayText=()=>dailyText(TODAY, todayShift());
+/* 47단계: 고른 현장 날씨(대시보드 안에서 열렸을 때) */
+const withWx=x=>{ const L=(window.__WXL||[]); return L.length?x+'\n\n'+L.join('\n'):x; };
 
 /* ---------- 템플릿 ---------- */
 const allTemplates=()=>[...BUILTIN, ...store.custom.map(c=>({...c, mine:true}))];
@@ -920,7 +922,7 @@ function vars(t){
   };
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const tpl = t => t.daily ? todayText() : (t.mine ? t.text : (store.texts[t.id] ?? t.text));
+const tpl = t => t.daily ? withWx(todayText()) : (t.mine ? t.text : (store.texts[t.id] ?? t.text));
 const PH=/\{([가-힣A-Za-z]{1,8})\}/g;
 function fill(t){if(t.daily||t.mine) return tpl(t); const v=vars(t);return tpl(t).replace(PH,(m,k)=>k in v?v[k]:m)}
 function fillHTML(t){
@@ -1002,7 +1004,7 @@ function dailyCard(t){
   const favs=store.favs.slice().reverse();
   return `<article class="card daily" id="c-${t.id}">
     <div class="card-head"><b>${t.title} <span class="tag">매일 바뀜</span></b><span class="when">${TODAY.getMonth()+1}월 ${TODAY.getDate()}일 (${WD[TODAY.getDay()]})</span></div>
-    <div class="chat"><div class="bubble" id="b-${t.id}">${esc(text)}</div></div>
+    <div class="chat"><div class="bubble" id="b-${t.id}">${esc(withWx(text))}</div></div>
     <div class="actions">
       <button class="btn copy" data-copy="${t.id}">복사하기</button>
       <button class="btn small" data-reroll>↻ 다른 멘트</button>
@@ -1240,7 +1242,7 @@ document.addEventListener('click',e=>{
   if(el=q('[data-chip]')){filter=el.dataset.chip;try{localStorage.setItem(KEY+'.filter',filter)}catch(_){};render();window.scrollTo({top:0});return}
   if(el=q('[data-copy]')){const t=T(el.dataset.copy);copyText(fill(t),el,$('#b-'+t.id));return}
   if(el=q('[data-reroll]')){store.shift={[TODAY_ISO]:todayShift()+1};save();
-    $('#b-daily').textContent=todayText(); const h=document.querySelector('[data-fav]'); const f=isFav(todayText()); h.setAttribute('aria-pressed',f); h.textContent=f?'♥ 찜함':'♡ 찜하기'; return}
+    $('#b-daily').textContent=withWx(todayText()); const h=document.querySelector('[data-fav]'); const f=isFav(todayText()); h.setAttribute('aria-pressed',f); h.textContent=f?'♥ 찜함':'♡ 찜하기'; return}
   if(el=q('[data-fav]')){const text=todayText();
     if(isFav(text)){store.favs=store.favs.filter(f=>f.text!==text);toast('찜을 해제했어요')}
     else{store.favs.push({id:'f'+Date.now().toString(36),text,date:TODAY_ISO});toast('찜했어요. 아래 찜한 멘트에 저장됐어요')}
@@ -1292,6 +1294,8 @@ render();
 <script>
 (function(){
   var pick=document.getElementById('pourPick'), sel=document.getElementById('pourSite'), note=document.getElementById('pourNote'), SITES=[];
+  /* 47단계: 날씨 — 대시보드(부모 창)의 기상청 예보(__pourNotify). 오늘·내일 + 작업 주의 */
+  function wxFor(id){ try{ var C=parent.__pourC, N=parent.__pourNotify, s=C&&C.state.sites[id]; if(!s||!N||parent===window) return []; N.wxBoard(C,s); var out=[]; N.wxDays(s).forEach(function(d){ var dt=new Date(d.date+'T00:00:00'); out.push('■ 날씨 '+(dt.getMonth()+1)+'/'+dt.getDate()+'('+'일월화수목금토'[dt.getDay()]+'): '+N.wxSummary(d)); N.wxAdvice(d).forEach(function(a){ out.push('※ '+a); }); }); return out; }catch(e){ return []; } }
   function apply(id,quiet){ var s=SITES.find(function(x){return x.id===id}); if(!s) return; var V=store.values;
     function set(k,v){ if(v!=null&&v!=='') V[k]=v; else delete V[k]; }
     set('pre.site',s.name); set('pre.addr',s.addr); set('pre.start',s.start); set('pre.builder',s.builder); set('pre.kind',s.kind);
@@ -1299,13 +1303,14 @@ render();
     ['ps_site','ps_addr','ps_start','ps_builder','ps_scope'].forEach(function(k){ delete V['ps1.'+k]; }); set('ps1.ps_area',s.area); set('ps1.ps_note',s.note);
     set('hs1.hsite',s.name); set('hp2.hsite',s.name); set('hp2.dsite',s.name); set('hp2.daddr',s.addr); set('hp2.mgrName',s.boss); set('hp2.mgrTel',s.bossTel); set('hp2.cdate',s.end);
     set('direct1.dapt',s.name); set('done.ceo',s.bName); set('done.boss',s.boss);
+    window.__WXL=wxFor(id); clearTimeout(window.__wxT1); clearTimeout(window.__wxT2); const rw=function(){ var L=wxFor(id); if(L.join()!==(window.__WXL||[]).join()){ window.__WXL=L; render(); } }; window.__wxT1=setTimeout(rw,2500); window.__wxT2=setTimeout(rw,7000);
     save(); render(); note.textContent=s.name+' 내용으로 채웠어요 · 다른 현장을 고르면 바뀌어요'; if(!quiet) toast(s.name+' 내용으로 빈칸을 채웠어요'); }
   window.addEventListener('message',function(e){ if(e.origin!==location.origin) return; var d=e.data||{}; if(d.type!=='pour:msgSites') return;
     SITES=d.sites||[]; Object.keys(MANAGERS).forEach(function(k){ delete MANAGERS[k]; }); Object.assign(MANAGERS,d.mgrs||{});
     var dl=document.getElementById('managers'); if(dl) dl.innerHTML=Object.keys(MANAGERS).sort(function(a,b){return a.localeCompare(b,'ko')}).map(function(n){return '<option value="'+esc(n)+'" label="'+esc(fmtTel(MANAGERS[n]))+'">'}).join('');
     sel.innerHTML='<option value="">현장 고르기 — 고르면 빈칸이 채워져요</option>'+SITES.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>'}).join('');
     pick.hidden=false; if(d.pick){ sel.value=d.pick; apply(d.pick); if(d.group){ filter=d.group; render(); window.scrollTo({top:0}); } } });
-  sel.addEventListener('change',function(){ apply(sel.value); });
+  sel.addEventListener('change',function(){ if(!sel.value){ window.__WXL=[]; render(); } apply(sel.value); });
   if(window.parent!==window) parent.postMessage({type:'pour:msgReady'},location.origin);
 })();
 </script>
