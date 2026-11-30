@@ -1371,17 +1371,19 @@ function autoDistribute(silent){
     total=est;document.getElementById('totalDays').value=total;
   }
   const start=parseDate(startV);
-  const totalW=steps.reduce((a,b)=>a+(Math.max(1,parseFloat(b.weight)||1)),0);
+  const fiA=finishIndex(), wk=steps.filter((s,i)=>i!==fiA); /* 51단계 */
+  const totalW=wk.reduce((a,b)=>a+(Math.max(1,parseFloat(b.weight)||1)),0);
   // 순차 누적 방식 — 앞 공정 종료 다음날에 다음 공정 시작 (겹침 없음)
   let cursor=0;
-  steps.forEach((s,i)=>{
+  wk.forEach((s,i)=>{
     const w=Math.max(1,parseFloat(s.weight)||1);
     let dur=Math.max(1,Math.round((w/totalW)*total));
-    if(i===steps.length-1) dur=Math.max(1,total-cursor); // 마지막 공정이 총공기를 맞춤
+    if(i===wk.length-1) dur=Math.max(1,total-cursor); // 마지막 공정이 총공기를 맞춤
     s.start=toInput(addDays(start,cursor));
     s.end=toInput(addDays(start,cursor+dur-1));
     cursor+=dur;
   });
+  if(fiA>=0){ steps[fiA].start=toInput(start); steps[fiA].end=toInput(addDays(start,Math.max(1,total)-1)); }
   renderSteps();
   updateHint();
   if(!silent)toast('날짜를 자동 배분했습니다');
@@ -2012,7 +2014,7 @@ function stopMonths(){ return __stopM.slice().sort(function(a,b){ return a-b; })
   document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('#stopChips [data-m]'); if(!b) return; var m=+b.dataset.m, i=__stopM.indexOf(m);
     if(i>=0) __stopM.splice(i,1); else __stopM.push(m); try{ localStorage.setItem('sched.stopMonths',JSON.stringify(__stopM)); }catch(e){} chips(); onRuleChange(); });
   /* 일하는 날 n번째(0부터) 날짜 — 고른 달은 건너뜀 */
-  function remap(){ var sv=document.getElementById('startDate').value, st=sv?parseDate(sv):null, S=stopMonths(); if(!st||!S.length||!steps.length) return;
+  function remap(){ return; /* 51단계: 아래 감싸기로 대신 */ var sv=document.getElementById('startDate').value, st=sv?parseDate(sv):null, S=stopMonths(); if(!st||!S.length||!steps.length) return;
     var need=0; steps.forEach(function(x){ if(x.off!=null&&x.dur!=null) need=Math.max(need,+x.off+(+x.dur)); }); if(!need) return;
     var W=[], d=new Date(st), guard=0; while(W.length<need&&guard<3000){ if(S.indexOf(d.getMonth()+1)<0) W.push(new Date(d)); d=addDays(d,1); guard++; } if(W.length<need) return;
     steps.forEach(function(x){ if(x.off==null||x.dur==null) return; var a=+x.off, b=+x.off+(+x.dur)-1; x.start=toInput(W[a]); x.end=toInput(W[Math.max(a,b)]); });
@@ -2022,6 +2024,33 @@ function stopMonths(){ return __stopM.slice().sort(function(a,b){ return a-b; })
   var oh=window.updateHint; if(typeof oh==='function') window.updateHint=function(){ oh.apply(this,arguments); var h=document.getElementById('daysHint'), S=stopMonths();
     if(h&&S.length&&document.getElementById('startDate').value&&steps.length){ var ends=steps.map(function(x){ return x.end; }).filter(Boolean).sort(); if(ends.length) h.innerHTML+='<br>'+S.join('·')+'월은 빼고 날짜를 잡았어요 → 끝나는 날 <b>'+ends[ends.length-1]+'</b>'; } };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',chips); else chips();
+})();
+</script>
+
+<script>
+/* 51단계: 쉬는 달을 모든 날짜 계산에 — 바깥 함수 들어갈 때 실제→일하는 날 달력, 나올 때 되돌림 */
+(function(){
+  var depth=0, ctx=null, DAY=86400000;
+  function on(){ var sv=document.getElementById('startDate').value, S=stopMonths(); return (sv&&S.length)?{st:parseDate(sv),S:S}:null; }
+  function work(c,d){ return c.S.indexOf(d.getMonth()+1)<0; }
+  /* 실제 날짜 → 착공일 + (그 날 앞의 일하는 날 수) */
+  function toFake(c,v){ if(!v) return v; var D=parseDate(v); if(D<c.st) return v; var n=0, d=new Date(c.st), g=0; while(d<D&&g<4000){ if(work(c,d)) n++; d=addDays(d,1); g++; } return toInput(addDays(c.st,n)); }
+  /* 착공일 + n → n번째 일하는 날 */
+  function toReal(c,v){ if(!v) return v; var n=Math.round((parseDate(v)-c.st)/DAY); if(n<0) return v; var d=new Date(c.st), k=-1, g=0; while(g<4000){ if(work(c,d)){ k++; if(k===n) return toInput(d); } d=addDays(d,1); g++; } return v; }
+  function all(f){ if(!Array.isArray(window.steps)&&typeof steps==='undefined') return; steps.forEach(function(x){ if(x.start) x.start=f(ctx,x.start); if(x.end) x.end=f(ctx,x.end); }); }
+  function enter(){ if(depth++===0){ ctx=on(); if(ctx) all(toFake); } }
+  function leave(){ if(--depth===0){ var c=ctx; if(c){ all(toReal); ctx=null; try{ refreshStepCells(-1); }catch(e){} } } }
+  function wrap(n,pre){ var o=window[n]; if(typeof o!=='function') return; window[n]=function(){ enter(); try{ var a=[].slice.call(arguments); if(pre) a=pre(a); return o.apply(this,a); } finally{ leave(); } }; }
+  ['onRuleChange','onTypeChange','buildDualSchedule','buildSingleSchedule','buildMetalSchedule','buildPvcSchedule','applyOptionSteps','syncFinishAndTotal','setStepDays','addStep','quickAdd','addStepCore','moveStep','removeStep','closeScheduleGaps','autoDistribute','pinFinishLast'].forEach(function(n){ wrap(n); });
+  /* 표에서 날짜를 직접 넣으면 그 값(실제 날짜)도 바꿔서 계산 */
+  wrap('setStep',function(a){ if((a[1]==='start'||a[1]==='end')&&a[2]&&ctx) a[2]=toFake(ctx,a[2]); return a; });
+  /* 쉬는 달 칩을 누르면 지금 날짜(예전 쉬는 달 기준)를 새 쉬는 달 기준으로 옮김 — 50단계 클릭 처리보다 먼저 */
+  document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('#stopChips [data-m]'); if(!b||depth) return; var sv=document.getElementById('startDate').value; if(!sv) return;
+    var m=+b.dataset.m, oldS=stopMonths(), newS=oldS.indexOf(m)>=0?oldS.filter(function(x){ return x!==m; }):oldS.concat([m]), st=parseDate(sv);
+    var c0=oldS.length?{st:st,S:oldS}:null, c1=newS.length?{st:st,S:newS}:null;
+    steps.forEach(function(x){ ['start','end'].forEach(function(k){ if(!x[k]) return; var f=c0?toFake(c0,x[k]):x[k]; x[k]=c1?toReal(c1,f):f; }); }); },true);
+  /* 일수 칸 = 일하는 날 수 */
+  var od=window.stepDur; if(typeof od==='function') window.stepDur=function(x){ if(depth>0||!x||!x.start||!x.end) return od(x); var c=on(); if(!c) return od(x); var a=toFake(c,x.start), b=toFake(c,x.end); var n=Math.round((parseDate(b)-parseDate(a))/DAY)+1; return n>0?n:''; };
 })();
 </script>
 </body>
