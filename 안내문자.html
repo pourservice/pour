@@ -1308,7 +1308,7 @@ render();
     var dl=document.getElementById('managers'); if(dl) dl.innerHTML=Object.keys(MANAGERS).sort(function(a,b){return a.localeCompare(b,'ko')}).map(function(n){return '<option value="'+esc(n)+'" label="'+esc(fmtTel(MANAGERS[n]))+'">'}).join('');
     sel.innerHTML='<option value="">현장 고르기 — 고르면 빈칸이 채워져요</option>'+SITES.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.label)+'</option>'}).join('');
     pick.hidden=false; if(d.pick){ sel.value=d.pick; apply(d.pick); if(d.group){ filter=d.group; render(); window.scrollTo({top:0}); } } });
-  sel.addEventListener('change',function(){ if(!sel.value){ window.__WXL=[]; render(); } apply(sel.value); });
+  sel.addEventListener('change',function(){ if(!sel.value){ window.__WXL=[]; render(); } apply(sel.value); if(sel.value&&window.parent!==window) parent.postMessage({type:'pour:msgPicked',id:sel.value},location.origin); /* 107단계: 고르면 대시보드에 확인 표시 */ });
   if(window.parent!==window) parent.postMessage({type:'pour:msgReady'},location.origin);
 })();
 </script>
